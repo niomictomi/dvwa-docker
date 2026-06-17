@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  dvwa-local:
+    image: ghcr.io/digininja/dvwa:latest
+    container_name: dvwa-local-app
+    ports:
+      - "4280:80"
+    environment:
+      - DB_SERVER=dvwa-local-db
+      - DB_USERNAME=dvwa
+      - DB_PASSWORD=dvwa_2026   # ← TAMBAHKAN INI (Sama persis dengan DB di bawah)
+    depends_on:
+      dvwa-local-db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - dvwa-local-net
+
+  dvwa-local-db:
+    image: docker.io/mariadb:10.5
+    container_name: dvwa-local-database
+    environment:
+      - MYSQL_ROOT_PASSWORD=dvwa_root_2026
+      - MYSQL_DATABASE=dvwa
+      - MYSQL_USER=dvwa
+      - MYSQL_PASSWORD=dvwa_2026
+    volumes:
+      - dvwa-local-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pdvwa_root_2026"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - dvwa-local-net
+
+networks:
+  dvwa-local-net:
+    driver: bridge
+    name: dvwa-local-network
+
+volumes:
+  dvwa-local-data:
+    name: dvwa-local-volume
+    driver: local
